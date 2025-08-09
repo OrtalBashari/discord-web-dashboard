@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}" />
+    <title>Sending a Message</title>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-logo">Send Message</a>
+    <a href="/register" class="nav-link">Register</a>
+  </div>
+</nav>
+
+
+<div class="container">
+    <h1>Send a message to discord!</h1>
+
+    <div class="form-wrapper">
+        <form id="messageForm" action="/send-message" method="POST">
+            <textarea id="content" placeholder="write here your message.."></textarea><br />
+            <button type="submit">send</button>
+        </form>
+        <div id="response"></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("messageForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const content = document.getElementById("content").value.trim();
+        const responseDiv = document.getElementById("response");
+
+        if (!content) {
+            responseDiv.textContent = "Please enter a message.";
+            responseDiv.style.color = "red";
+            return;
+        }
+
+        try {
+            const res = await fetch("/send-message", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ content })
+            });
+
+            const data = await res.json();
+            if (data.status === "success") {
+                responseDiv.textContent = "Message sent successfully!";
+                responseDiv.style.color = "green";
+                document.getElementById("content").value = "";
+            } else {
+                responseDiv.textContent = "Error: " + data.message;
+                responseDiv.style.color = "red";
+            }
+        } catch (error) {
+            responseDiv.textContent = "Server error: " + error;
+            responseDiv.style.color = "red";
+        }
+    });
+</script>
+
+</body>
+</html>
